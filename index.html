@@ -4,246 +4,309 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>PEACEBRIDGE - Trung Tâm Camera Thông Minh</title>
-  <!-- Thư viện Quét mã QR -->
-  <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
-  <!-- Thư viện AI Nhận diện cảm xúc (chạy ngay trên trình duyệt) -->
-  <script defer src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api/dist/face-api.js"></script>
+  <!-- Thư viện quét mã QR -->
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <!-- Thư viện AI nhận diện cảm xúc cục bộ -->
+  <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.12/dist/face-api.js"></script>
   <style>
-    :root {
-      --primary: #1a73e8;
-      --primary-dark: #1557b0;
-      --accent: #0f9d58;
-      --bg: #f4f7fb;
-      --card: #ffffff;
-      --text: #1f2937;
-      --muted: #6b7280;
-    }
-    * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
     body {
-      margin: 0; padding: 16px;
-      background: var(--bg); color: var(--text);
-      display: flex; flex-direction: column; align-items: center;
+      background: #f1f5f9; color: #1e293b; min-height: 100vh;
+      display: flex; justify-content: center; align-items: flex-start; padding: 24px 12px;
     }
-    .container {
-      width: 100%; max-width: 720px;
-      background: var(--card); border-radius: 16px;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.08);
-      overflow: hidden;
+    .hub-card {
+      background: #ffffff; width: 100%; max-width: 720px; border-radius: 16px;
+      overflow: hidden; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
     }
-    header {
-      background: linear-gradient(135deg, #1a73e8, #0f9d58);
-      color: white; padding: 20px; text-align: center;
+    .hub-header {
+      background: linear-gradient(135deg, #0b5ed7 0%, #059669 100%);
+      color: #fff; text-align: center; padding: 22px 16px;
     }
-    header h1 { margin: 0 0 6px; font-size: 20px; }
-    header p { margin: 0; font-size: 13px; opacity: 0.92; }
+    .hub-header h1 { font-size: 20px; font-weight: 700; letter-spacing: 0.3px; }
+    .hub-header p { font-size: 13px; opacity: 0.92; margin-top: 6px; }
     .tabs {
-      display: flex; border-bottom: 1px solid #e5e7eb; background: #f9fafb;
+      display: flex; border-bottom: 1px solid #e2e8f0; background: #fff;
     }
     .tab-btn {
-      flex: 1; padding: 14px 8px; border: none; background: none;
-      font-size: 14px; font-weight: 600; color: var(--muted);
-      cursor: pointer; transition: 0.2s; border-bottom: 3px solid transparent;
+      flex: 1; padding: 14px 8px; border: none; background: transparent;
+      font-size: 14px; font-weight: 600; color: #475569; cursor: pointer;
+      border-bottom: 3px solid transparent; transition: 0.2s;
     }
-    .tab-btn.active {
-      color: var(--primary); border-bottom-color: var(--primary); background: #fff;
+    .tab-btn:hover { background: #f8fafc; }
+    .tab-btn.active { color: #0b5ed7; border-bottom-color: #0b5ed7; }
+    .tab-panel { display: none; padding: 20px; }
+    .tab-panel.active { display: block; }
+    .notice {
+      background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46;
+      padding: 12px 14px; border-radius: 10px; font-size: 13px; line-height: 1.5; margin-bottom: 16px;
     }
-    .tab-content { display: none; padding: 20px; text-align: center; }
-    .tab-content.active { display: block; }
-    .privacy-note {
-      background: #e8f5e9; color: #1b5e20; font-size: 12.5px;
-      padding: 10px 14px; border-radius: 8px; margin-bottom: 16px;
-      text-align: left; line-height: 1.5;
-    }
-    video, img.preview {
-      width: 100%; max-width: 480px; border-radius: 12px;
-      background: #000; margin: 10px auto; display: block;
-    }
+    .btn-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 14px 0; }
     .btn {
-      background: var(--primary); color: white; border: none;
-      padding: 10px 20px; border-radius: 8px; font-size: 14px;
-      font-weight: 600; cursor: pointer; margin: 6px; text-decoration: none;
-      display: inline-block;
+      padding: 10px 20px; border-radius: 8px; border: none; font-size: 14px;
+      font-weight: 600; cursor: pointer; transition: 0.2s; text-decoration: none; display: inline-block;
     }
-    .btn:hover { background: var(--primary-dark); }
-    .btn-green { background: var(--accent); }
-    .btn-outline {
-      background: white; color: var(--primary); border: 1.5px solid var(--primary);
+    .btn-primary { background: #0b5ed7; color: #fff; }
+    .btn-primary:hover { background: #0a53be; }
+    .btn-outline { background: #fff; color: #0b5ed7; border: 1.5px solid #cbd5e1; }
+    .btn-outline:hover { background: #f1f5f9; }
+    .btn-danger { background: #dc2626; color: #fff; }
+    .btn-danger:hover { background: #b91c1c; }
+    .status-box {
+      background: #eff6ff; color: #1e3a8a; border-radius: 10px;
+      padding: 12px 14px; text-align: center; font-size: 14px; font-weight: 600; margin-top: 12px;
     }
-    .result-box {
-      margin-top: 14px; padding: 14px; border-radius: 10px;
-      background: #f0f4ff; font-size: 15px; font-weight: 600; color: #1e3a8a;
-      min-height: 48px;
+    .camera-wrap {
+      position: relative; width: 100%; max-width: 480px; margin: 0 auto;
+      border-radius: 12px; overflow: hidden; background: #0f172a; display: none;
     }
-    #qr-reader { width: 100%; max-width: 460px; margin: 0 auto; }
+    .camera-wrap.show { display: block; }
+    video { width: 100%; display: block; transform: scaleX(-1); }
+    canvas.overlay {
+      position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform: scaleX(-1);
+    }
+    #qr-reader { width: 100%; max-width: 460px; margin: 0 auto; border-radius: 12px; overflow: hidden; }
+    .report-actions { text-align: center; margin-top: 16px; }
+    input[type="file"] { margin: 10px 0; }
+    .preview-img { max-width: 100%; max-height: 260px; border-radius: 10px; margin-top: 10px; display: none; }
   </style>
 </head>
 <body>
+  <div class="hub-card">
+    <div class="hub-header">
+      <h1>PEACEBRIDGE – TRUNG TÂM CAMERA THÔNG MINH</h1>
+      <p>An toàn • Tự nguyện • Hoàn toàn ẩn danh</p>
+    </div>
 
-<div class="container">
-  <header>
-    <h1>PEACEBRIDGE – TRUNG TÂM CAMERA THÔNG MINH</h1>
-    <p>An toàn • Tự nguyện • Hoàn toàn ẩn danh</p>
-  </header>
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('emotion', this)">😊 Cảm xúc</button>
+      <button class="tab-btn" onclick="switchTab('qr', this)">📷 Quét mã QR</button>
+      <button class="tab-btn" onclick="switchTab('report', this)">🛡️ Báo cáo sự cố</button>
+    </div>
 
-  <div class="tabs">
-    <button class="tab-btn active" onclick="openTab('emotion', this)">😊 Cảm xúc</button>
-    <button class="tab-btn" onclick="openTab('qr', this)">📷 Quét mã QR</button>
-    <button class="tab-btn" onclick="openTab('report', this)">🛡️ Báo cáo sự cố</button>
+    <!-- TAB 1: CẢM XÚC -->
+    <div id="tab-emotion" class="tab-panel active">
+      <div class="notice">
+        🔒 <b>Đảm bảo hoàn toàn ẩn danh:</b> Hình ảnh chỉ được phân tích trực tiếp trên thiết bị của bạn bằng AI cục bộ, hệ thống <b>không chụp, không lưu trữ và không gửi</b> khuôn mặt đi đâu.
+      </div>
+      <div class="camera-wrap" id="emotion-cam-wrap">
+        <video id="emotion-video" autoplay muted playsinline></video>
+        <canvas id="emotion-canvas" class="overlay"></canvas>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="startEmotionCamera()">Bật Camera Check-in Cảm xúc</button>
+        <button class="btn btn-outline" onclick="stopEmotionCamera()">Tắt Camera</button>
+      </div>
+      <div class="status-box" id="emotion-status">Nhấn "Bật Camera Check-in Cảm xúc" để bắt đầu.</div>
+    </div>
+
+    <!-- TAB 2: QUÉT MÃ QR -->
+    <div id="tab-qr" class="tab-panel">
+      <div class="notice">
+        💡 Đưa camera về phía mã QR của <b>Trạm Nhận Thức Số, Storybook</b> hoặc góc tuyên truyền tại trường để mở nhanh tài liệu.
+      </div>
+      <div id="qr-reader"></div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="startQRScanner()">Bắt đầu quét QR</button>
+        <button class="btn btn-outline" onclick="stopQRScanner()">Dừng quét</button>
+      </div>
+      <div class="status-box" id="qr-status">Chưa có kết quả quét.</div>
+    </div>
+
+    <!-- TAB 3: BÁO CÁO SỰ CỐ -->
+    <div id="tab-report" class="tab-panel">
+      <div class="notice">
+        🛡️ Chụp hoặc chọn ảnh minh chứng sự cố (tin nhắn bắt nạt mạng, dấu hiệu bất thường) để lưu vào máy rồi gửi qua Biểu Mẫu Ẩn Danh của trường.
+      </div>
+      <div class="report-actions">
+        <label class="btn btn-primary" style="cursor:pointer;">
+          📷 Chụp / Chọn ảnh sự cố
+          <input type="file" accept="image/*" capture="environment" style="display:none;" onchange="previewReportImage(event)">
+        </label>
+        <br>
+        <img id="report-preview" class="preview-img" alt="Xem trước ảnh">
+        <div class="btn-row" style="margin-top:18px;">
+          <a class="btn btn-danger" href="https://forms.gle/iGE2WtLZjAdNNtET8" target="_blank" rel="noopener">
+            📤 Mở Biểu Mẫu Gửi Ẩn Danh
+          </a>
+        </div>
+      </div>
+    </div>
   </div>
 
-  <!-- TAB 1: NHẬN DIỆN CẢM XÚC -->
-  <div id="emotion" class="tab-content active">
-    <div class="privacy-note">
-      🔒 <b>Đảm bảo hoàn toàn ẩn danh:</b> Hình ảnh chỉ được phân tích trực tiếp trên thiết bị của bạn bằng AI, hệ thống <b>không chụp, không lưu trữ và không gửi</b> khuôn mặt đi đâu.
-    </div>
-    <button class="btn" onclick="startEmotionCam()">Bật Camera Check-in Cảm xúc</button>
-    <button class="btn btn-outline" onclick="stopEmotionCam()">Tắt Camera</button>
-    <video id="emotionVideo" autoplay muted playsinline style="display:none;"></video>
-    <div id="emotionResult" class="result-box">Nhấn "Bật Camera Check-in Cảm xúc" để bắt đầu.</div>
-  </div>
+  <script>
+    const MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.12/model';
+    let emotionStream = null;
+    let emotionTimer = null;
+    let modelsLoaded = false;
+    let qrScanner = null;
 
-  <!-- TAB 2: QUÉT MÃ QR -->
-  <div id="qr" class="tab-content">
-    <div class="privacy-note">
-      💡 Đưa camera về phía mã QR của <b>Trạm Nhận Thức Số</b>, <b>Storybook</b> hoặc góc tuyên truyền tại trường để mở nhanh tài liệu.
-    </div>
-    <div id="qr-reader"></div>
-    <div style="margin-top:10px;">
-      <button class="btn" onclick="startQR()">Bắt đầu quét QR</button>
-      <button class="btn btn-outline" onclick="stopQR()">Dừng quét</button>
-    </div>
-    <div id="qrResult" class="result-box">Chưa có kết quả quét.</div>
-  </div>
-
-  <!-- TAB 3: CHỤP ẢNH BÁO CÁO SỰ CỐ -->
-  <div id="report" class="tab-content">
-    <div class="privacy-note">
-      🤝 Bạn có thể chụp ảnh minh chứng (ví dụ: tin nhắn bắt nạt mạng, dấu hiệu bất thường) để lưu vào máy rồi gửi qua biểu mẫu <b>hoàn toàn ẩn danh</b> bên dưới.
-    </div>
-    <!-- Mở trực tiếp camera sau trên điện thoại hoặc chọn ảnh trên máy tính -->
-    <label class="btn" style="cursor:pointer;">
-      📸 Chụp ảnh / Chọn ảnh sự cố
-      <input type="file" accept="image/*" capture="environment" style="display:none;" onchange="previewImage(event)">
-    </label>
-    <img id="reportPreview" class="preview" style="display:none;" alt="Ảnh xem trước">
-    <div id="reportActions" style="display:none; margin-top:12px;">
-      <a id="downloadBtn" class="btn btn-outline" download="minh-chung-peacebridge.jpg">⬇️ Tải ảnh về máy</a>
-      <!-- THAY LINK GOOGLE FORM CỦA BẠN VÀO DƯỚI ĐÂY -->
-      <a href="https://forms.gle/vtVtiWynTxPSi5WL8" target="_blank" class="btn btn-green">📤 Mở Biểu Mẫu Gửi Ẩn Danh</a>
-    </div>
-  </div>
-</div>
-
-<script>
-  // Chuyển đổi giữa 3 Tab
-  function openTab(tabId, btn) {
-    stopEmotionCam();
-    stopQR();
-    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
-    document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
-    document.getElementById(tabId).classList.add('active');
-    btn.classList.add('active');
-  }
-
-  // ===== TAB 1: NHẬN DIỆN CẢM XÚC (FACE-API.JS) =====
-  let emotionStream = null;
-  let emotionInterval = null;
-  let modelsLoaded = false;
-
-  const emotionMap = {
-    neutral: "😐 Bình thường – Bạn đang giữ trạng thái khá ổn định.",
-    happy: "😊 Vui vẻ – Tuyệt vời! Hãy lan tỏa năng lượng tích cực nhé.",
-    sad: "😢 Buồn bã – Đừng ngần ngại chia sẻ với thầy cô hoặc chuyên gia tâm lý của trường.",
-    angry: "😠 Căng thẳng / Tức giận – Thử hít thở sâu 5 giây và thư giãn nhé.",
-    fearful: "😨 Lo lắng – Nếu đang gặp vấn đề khó khăn, hãy nhắn qua cổng tư vấn ẩn danh.",
-    disgusted: "😣 Không thoải mái – Có điều gì đang làm bạn phiền lòng không?",
-    surprised: "😲 Ngạc nhiên – Mong là một bất ngờ tích cực!"
-  };
-
-  async function startEmotionCam() {
-    const video = document.getElementById('emotionVideo');
-    const result = document.getElementById('emotionResult');
-    result.innerText = "Đang tải mô hình AI nhận diện cảm xúc...";
-    try {
-      if (!modelsLoaded) {
-        const MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model/';
-        await faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL);
-        await faceapi.nets.faceExpressionNet.loadFromUri(MODEL_URL);
-        modelsLoaded = true;
-      }
-      emotionStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } });
-      video.srcObject = emotionStream;
-      video.style.display = 'block';
-      result.innerText = "Đang phân tích biểu cảm...";
-
-      emotionInterval = setInterval(async () => {
-        const detections = await faceapi
-          .detectSingleFace(video, new faceapi.TinyFaceDetectorOptions())
-          .withFaceExpressions();
-        if (detections && detections.expressions) {
-          const sorted = Object.entries(detections.expressions).sort((a, b) => b[1] - a[1]);
-          const topEmotion = sorted[0][0];
-          result.innerText = emotionMap[topEmotion] || "Đang nhận diện...";
-        } else {
-          result.innerText = "Hãy đưa khuôn mặt vào giữa khung hình.";
-        }
-      }, 800);
-    } catch (err) {
-      result.innerText = "Không thể mở camera. Vui lòng cấp quyền truy cập camera trên trình duyệt.";
-    }
-  }
-
-  function stopEmotionCam() {
-    if (emotionInterval) clearInterval(emotionInterval);
-    if (emotionStream) {
-      emotionStream.getTracks().forEach(t => t.stop());
-      emotionStream = null;
-    }
-    const video = document.getElementById('emotionVideo');
-    if (video) video.style.display = 'none';
-  }
-
-  // ===== TAB 2: QUÉT MÃ QR =====
-  let html5QrCode = null;
-
-  function startQR() {
-    const result = document.getElementById('qrResult');
-    if (!html5QrCode) {
-      html5QrCode = new Html5Qrcode("qr-reader");
-    }
-    html5QrCode.start(
-      { facingMode: "environment" },
-      { fps: 10, qrbox: { width: 250, height: 250 } },
-      (decodedText) => {
-        result.innerHTML = `✅ Đã quét được:<br><a href="${decodedText}" target="_blank" style="color:#1a73e8; word-break:break-all;">${decodedText}</a>`;
-        stopQR();
-      },
-      () => {}
-    ).catch(() => {
-      result.innerText = "Không thể mở camera quét QR. Vui lòng kiểm tra quyền camera.";
-    });
-  }
-
-  function stopQR() {
-    if (html5QrCode && html5QrCode.isScanning) {
-      html5QrCode.stop().catch(() => {});
-    }
-  }
-
-  // ===== TAB 3: CHỤP ẢNH BÁO CÁO SỰ CỐ =====
-  function previewImage(event) {
-    const file = event.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = function(e) {
-      const img = document.getElementById('reportPreview');
-      img.src = e.target.result;
-      img.style.display = 'block';
-      document.getElementById('downloadBtn').href = e.target.result;
-      document.getElementById('reportActions').style.display = 'block';
+    const EMOTION_MAP = {
+      happy: '😊 Vui vẻ / Tích cực',
+      sad: '😢 Buồn bã – Bạn có muốn trò chuyện cùng Sứ giả Hòa bình AI không?',
+      angry: '😠 Căng thẳng / Tức giận – Hãy thử hít thở sâu 4-4-4 nhé!',
+      fearful: '😟 Lo lắng / Bất an – Nếu gặp chuyện khó nói, hãy bấm tab Báo cáo sự cố.',
+      disgusted: '😖 Khó chịu',
+      surprised: '😲 Ngạc nhiên',
+      neutral: '😌 Bình tĩnh / Trung tính'
     };
-    reader.readAsDataURL(file);
-  }
-</script>
+
+    function switchTab(tabName, btn) {
+      // Tự động tắt camera cũ để không bị tranh chấp phần cứng
+      if (tabName !== 'emotion') stopEmotionCamera();
+      if (tabName !== 'qr') stopQRScanner();
+
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('tab-' + tabName).classList.add('active');
+    }
+
+    async function ensureFaceApiBackend() {
+      // Ép kiểm tra WebGL, nếu thiết bị không có WebGL thì chuyển thẳng sang CPU (không tải wasm tránh lỗi 404)
+      try {
+        const testCanvas = document.createElement('canvas');
+        const hasWebGL = !!(testCanvas.getContext('webgl2') || testCanvas.getContext('webgl'));
+        if (hasWebGL) {
+          await faceapi.tf.setBackend('webgl');
+        } else {
+          await faceapi.tf.setBackend('cpu');
+        }
+        await faceapi.tf.ready();
+      } catch (e) {
+        await faceapi.tf.setBackend('cpu');
+        await faceapi.tf.ready();
+      }
+    }
+
+    async function startEmotionCamera() {
+      const status = document.getElementById('emotion-status');
+      const video = document.getElementById('emotion-video');
+      const wrap = document.getElementById('emotion-cam-wrap');
+
+      // Đảm bảo tắt QR nếu đang chạy
+      await stopQRScanner();
+
+      // Bước 1: Mở camera trước (tách riêng với lỗi tải AI)
+      try {
+        if (!emotionStream) {
+          emotionStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: 'user' }, audio: false
+          });
+          video.srcObject = emotionStream;
+          await video.play();
+        }
+        wrap.classList.add('show');
+      } catch (camErr) {
+        status.textContent = 'Không mở được camera: ' + (camErr.message || 'Vui lòng kiểm tra quyền truy cập hoặc đóng ứng dụng đang dùng camera.');
+        return;
+      }
+
+      // Bước 2: Tải mô hình AI với fallback CPU an toàn
+      try {
+        if (!modelsLoaded) {
+          status.textContent = 'Camera đã bật! Đang tải mô hình AI cục bộ (chỉ lần đầu)...';
+          await ensureFaceApiBackend();
+          await Promise.all([
+            faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
+            faceapi.nets.faceExpressionNet.loadFromUri(MODEL_URL)
+          ]);
+          modelsLoaded = true;
+        }
+        status.textContent = 'AI đang lắng nghe cảm xúc... Hãy nhìn nhẹ vào camera nhé!';
+        runEmotionLoop();
+      } catch (aiErr) {
+        console.error('Lỗi tải AI:', aiErr);
+        status.textContent = 'Camera đã bật bình thường, nhưng không tải được mô hình AI (kiểm tra mạng Internet).';
+      }
+    }
+
+    function runEmotionLoop() {
+      const video = document.getElementById('emotion-video');
+      const canvas = document.getElementById('emotion-canvas');
+      const status = document.getElementById('emotion-status');
+
+      if (emotionTimer) clearInterval(emotionTimer);
+      emotionTimer = setInterval(async () => {
+        if (!emotionStream || video.paused || video.ended) return;
+        try {
+          const detection = await faceapi
+            .detectSingleFace(video, new faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.4 }))
+            .withFaceExpressions();
+
+          canvas.width = video.videoWidth || 480;
+          canvas.height = video.videoHeight || 360;
+          const ctx = canvas.getContext('2d');
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+          if (detection) {
+            const box = detection.detection.box;
+            ctx.strokeStyle = '#10b981';
+            ctx.lineWidth = 3;
+            ctx.strokeRect(box.x, box.y, box.width, box.height);
+
+            const sorted = Object.entries(detection.expressions).sort((a, b) => b[1] - a[1]);
+            const topEmotion = sorted[0][0];
+            const score = Math.round(sorted[0][1] * 100);
+            status.textContent = `${EMOTION_MAP[topEmotion] || topEmotion} (${score}%)`;
+          } else {
+            status.textContent = 'Chưa nhận diện thấy khuôn mặt – hãy điều chỉnh ánh sáng hoặc ngồi gần hơn.';
+          }
+        } catch (err) {
+          console.error(err);
+        }
+      }, 600);
+    }
+
+    function stopEmotionCamera() {
+      if (emotionTimer) { clearInterval(emotionTimer); emotionTimer = null; }
+      if (emotionStream) {
+        emotionStream.getTracks().forEach(t => t.stop());
+        emotionStream = null;
+      }
+      const video = document.getElementById('emotion-video');
+      if (video) video.srcObject = null;
+      const wrap = document.getElementById('emotion-cam-wrap');
+      if (wrap) wrap.classList.remove('show');
+    }
+
+    async function startQRScanner() {
+      const status = document.getElementById('qr-status');
+      stopEmotionCamera();
+      try {
+        if (!qrScanner) {
+          qrScanner = new Html5Qrcode('qr-reader');
+        }
+        status.textContent = 'Đang mở camera quét mã QR...';
+        await qrScanner.start(
+          { facingMode: 'environment' },
+          { fps: 10, qrbox: { width: 220, height: 220 } },
+          (decodedText) => {
+            if (decodedText.startsWith('http://') || decodedText.startsWith('https://')) {
+              status.innerHTML = `✅ Đã quét được: <a href="${decodedText}" target="_blank" rel="noopener">${decodedText}</a>`;
+            } else {
+              status.textContent = '✅ Nội dung mã QR: ' + decodedText;
+            }
+          },
+          () => {}
+        );
+      } catch (err) {
+        status.textContent = 'Không mở được camera quét QR. Hãy kiểm tra quyền truy cập.';
+      }
+    }
+
+    async function stopQRScanner() {
+      if (qrScanner) {
+        try { await qrScanner.stop(); } catch (e) {}
+      }
+    }
+
+    function previewReportImage(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const img = document.getElementById('report-preview');
+      img.src = URL.createObjectURL(file);
+      img.style.display = 'inline-block';
+    }
+  </script>
 </body>
 </html>
